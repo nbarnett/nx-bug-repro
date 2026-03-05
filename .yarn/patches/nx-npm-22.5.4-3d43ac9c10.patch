@@ -1,0 +1,22 @@
+diff --git a/src/executors/run-script/run-script.impl.js b/src/executors/run-script/run-script.impl.js
+index 4aaab78e25df8826e62ed3967f693ca9bcb71c96..cc96e4d258e6896c4f7f97d40942a458d8fff9f8 100644
+--- a/src/executors/run-script/run-script.impl.js
++++ b/src/executors/run-script/run-script.impl.js
+@@ -7,10 +7,16 @@ const treeKill = require("tree-kill");
+ const pseudo_terminal_1 = require("../../tasks-runner/pseudo-terminal");
+ const package_manager_1 = require("../../utils/package-manager");
+ const LARGE_BUFFER = 1024 * 1000000;
++function shellEscapeArg(arg) {
++    if (/[{}"'\s$`\\!#&|;()<>*?~]/.test(arg)) {
++        return `'${arg.replace(/'/g, "'\\''")}'`;
++    }
++    return arg;
++}
+ async function default_1(options, context) {
+     const pm = (0, package_manager_1.getPackageManagerCommand)();
+     try {
+-        let command = pm.run(options.script, options.__unparsed__.join(' '));
++        let command = pm.run(options.script, options.__unparsed__.map(shellEscapeArg).join(' '));
+         let cwd = path.join(context.root, context.projectsConfigurations.projects[context.projectName].root);
+         let env = process.env;
+         // when running nx through npx with node_modules installed with npm, the path gets modified to include the full workspace path with the node_modules folder
