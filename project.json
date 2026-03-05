@@ -1,0 +1,11 @@
+{
+  "name": "nx-bug-repro",
+  "targets": {
+    "my-script": {
+      "executor": "nx:run-script",
+      "options": {
+        "script": "my-script"
+      }
+    }
+  }
+}
